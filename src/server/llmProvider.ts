@@ -1,5 +1,5 @@
-import { EXTRACTION_OUTPUT_JSON_SCHEMA } from '../shared/jsonSchema.ts';
-import { buildUserExtractionPrompt, EXTRACTION_SYSTEM_PROMPT } from './prompt.ts';
+import { EXTRACTION_OUTPUT_JSON_SCHEMA } from '../shared/jsonSchema.js';
+import { buildUserExtractionPrompt, EXTRACTION_SYSTEM_PROMPT } from './prompt.js';
 
 export class ProviderTimeoutError extends Error {
   constructor(message = 'LLM request timed out') {

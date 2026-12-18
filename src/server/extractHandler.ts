@@ -1,4 +1,4 @@
-import { generateId } from '../domain/id.ts';
+import { generateId } from '../domain/id.js';
 import {
   ExtractionDTOSchema,
   ExtractRequestSchema,
@@ -6,14 +6,14 @@ import {
   normalizeRawExtraction,
   type ExtractErrorResponse,
   type ExtractSuccessResponse,
-} from '../shared/schemas.ts';
+} from '../shared/schemas.js';
 import {
   EnvLLMProvider,
   ProviderNotConfiguredError,
   ProviderTimeoutError,
   type LLMProvider,
-} from './llmProvider.ts';
-import { SlidingWindowRateLimiter } from './rateLimiter.ts';
+} from './llmProvider.js';
+import { SlidingWindowRateLimiter } from './rateLimiter.js';
 
 const defaultRateLimiter = new SlidingWindowRateLimiter(10, 60);
 

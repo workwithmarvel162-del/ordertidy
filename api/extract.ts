@@ -1,11 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleExtractRequest } from '../src/server/extractHandler.ts';
+import { handleExtractRequest } from '../src/server/extractHandler.js';
 import {
   getTrustedClientIp,
   InvalidJsonBodyError,
   PayloadTooLargeError,
   readJsonBodyWithLimit,
-} from '../src/server/httpRequest.ts';
+} from '../src/server/httpRequest.js';
 
 interface VercelLikeRequest extends IncomingMessage {
   body?: unknown;
