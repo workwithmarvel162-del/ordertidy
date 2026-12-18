@@ -1,11 +1,14 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  BellRing,
   Calendar,
+  CalendarPlus,
   Check,
   CheckCircle2,
   ClipboardCopy,
   Edit3,
+  ExternalLink,
   MapPin,
   MessageSquare,
   MessageSquareText,
@@ -18,10 +21,16 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Layout } from '../components/Layout.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import {
+  buildGoogleCalendarUrl,
+  buildIcsReminderContent,
+  canCreateReminder,
+  getIcsFilename,
+  REMINDER_LEAD_OPTIONS,
+} from '../domain/calendarReminder.ts';
+import {
   formatChecklistText,
   formatConfirmationMessage,
   formatDisplayDate,
-  formatItemLine,
   STATUS_LABELS,
 } from '../domain/formatters.ts';
 import {
@@ -51,6 +60,8 @@ export function OrderDetailPage() {
   const [showSource, setShowSource] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
+  const [reminderMinutes, setReminderMinutes] = useState<number>(30);
+  const [icsDownloaded, setIcsDownloaded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -75,6 +86,27 @@ export function OrderDetailPage() {
     () => (order ? formatConfirmationMessage(order) : ''),
     [order]
   );
+  const googleCalendarUrl = useMemo(
+    () => (order && canCreateReminder(order) ? buildGoogleCalendarUrl(order) : null),
+    [order]
+  );
+
+  const handleDownloadIcs = () => {
+    if (!order) return;
+    const content = buildIcsReminderContent(order, reminderMinutes);
+    if (!content) return;
+    const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = getIcsFilename(order);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setIcsDownloaded(true);
+    setTimeout(() => setIcsDownloaded(false), 3000);
+  };
 
   const handleToggleItem = async (itemId: string) => {
     if (!order) return;
@@ -318,14 +350,14 @@ export function OrderDetailPage() {
                     onChange={() => void handleToggleItem(item.id)}
                     className="mt-1 h-5 w-5 rounded border-stone-400 text-brand focus:ring-brand"
                   />
-                  <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={`text-sm font-semibold ${
                           item.is_completed ? 'line-through text-stone-400' : 'text-stone-900'
                         }`}
                       >
-                        {formatItemLine(item)}
+                        {item.description}
                       </span>
                       {item.needs_recheck && (
                         <span className="inline-flex items-center rounded-full bg-warn-bg border border-warn-accent px-2 py-0.5 text-[11px] font-bold text-warn-text">
@@ -333,8 +365,26 @@ export function OrderDetailPage() {
                         </span>
                       )}
                     </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-brand-light px-2 py-0.5 font-semibold text-brand">
+                        <span className="font-medium text-stone-600">Quantity:</span>
+                        {item.quantity ?? 'Not set'}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-subtle px-2 py-0.5 font-semibold text-stone-800">
+                        <span className="font-medium text-stone-500">Unit:</span>
+                        {item.unit ?? 'Not specified'}
+                      </span>
+                      {item.variant && (
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2 py-0.5 font-medium text-stone-700">
+                          <span className="text-stone-500">Variant:</span>
+                          {item.variant}
+                        </span>
+                      )}
+                    </div>
+
                     {item.notes.length > 0 && (
-                      <p className="text-xs text-stone-600">{item.notes.join(' · ')}</p>
+                      <p className="text-xs text-stone-600">Notes: {item.notes.join(' · ')}</p>
                     )}
                   </div>
                 </label>
@@ -393,6 +443,112 @@ export function OrderDetailPage() {
               {confirmationDraft}
             </pre>
           </div>
+        </section>
+
+        {/* Order Reminder & Calendar */}
+        <section className="no-print rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <BellRing className="h-4 w-4 text-brand" aria-hidden="true" />
+                <h2 className="text-base font-bold text-stone-900">Order Reminder &amp; Calendar</h2>
+              </div>
+              <p className="text-xs text-stone-600">
+                Save this verified order to your phone or desktop calendar so your device alerts you on time.
+              </p>
+            </div>
+          </div>
+
+          {order.status === 'draft' ? (
+            <div className="rounded-xl border border-warn-accent/60 bg-warn-bg/60 px-3.5 py-3 text-xs text-warn-text flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span>Confirm this order first to set a calendar reminder or alert.</span>
+              <Link
+                to={`/orders/${order.id}/review`}
+                className="font-semibold underline underline-offset-2 shrink-0"
+              >
+                Review &amp; Confirm
+              </Link>
+            </div>
+          ) : !canCreateReminder(order) ? (
+            <div className="rounded-xl border border-stone-200 bg-subtle/70 px-3.5 py-3 text-xs text-stone-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span>Add a calendar date to this order to create a reminder.</span>
+              <Link
+                to={`/orders/${order.id}/review`}
+                className="font-semibold text-brand underline underline-offset-2 shrink-0"
+              >
+                Set Date
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-subtle/60 px-3.5 py-3 border border-stone-200/80">
+                <div className="text-xs text-stone-700 space-y-0.5">
+                  <div className="font-semibold text-stone-900">
+                    {displayDate}
+                    {displayTime ? ` at ${displayTime}` : ' (All-day reminder)'}
+                  </div>
+                  <div className="text-stone-500">
+                    Includes checklist items, quantities, units, and location.
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <label htmlFor="reminder-lead" className="text-xs font-semibold text-stone-700">
+                    Remind me:
+                  </label>
+                  <select
+                    id="reminder-lead"
+                    value={reminderMinutes}
+                    onChange={(e) => setReminderMinutes(Number(e.target.value))}
+                    className="min-h-[40px] rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  >
+                    {REMINDER_LEAD_OPTIONS.map((opt) => (
+                      <option key={opt.minutes} value={opt.minutes}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={handleDownloadIcs}
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover transition"
+                >
+                  {icsDownloaded ? (
+                    <>
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      <span>Reminder File Saved!</span>
+                    </>
+                  ) : (
+                    <>
+                      <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                      <span>Set Phone / Calendar Alert (.ics)</span>
+                    </>
+                  )}
+                </button>
+
+                {googleCalendarUrl && (
+                  <a
+                    href={googleCalendarUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 hover:bg-subtle transition"
+                  >
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <span>Add to Google Calendar</span>
+                  </a>
+                )}
+              </div>
+
+              <p className="text-[11px] text-stone-500">
+                Open the downloaded <code>.ics</code> file on iPhone, Android, or desktop to save
+                the event with your chosen reminder alert.
+              </p>
+            </div>
+          )}
         </section>
 
         {/* Source Text & Delete */}

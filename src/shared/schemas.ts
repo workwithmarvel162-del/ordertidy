@@ -146,6 +146,7 @@ export type ExtractionDTO = z.infer<typeof ExtractionDTOSchema>;
 
 export type ExtractErrorCode =
   | 'INVALID_JSON'
+  | 'PAYLOAD_TOO_LARGE'
   | 'INPUT_EMPTY'
   | 'INPUT_TOO_LONG'
   | 'RATE_LIMITED'

@@ -34,15 +34,29 @@ function localApiDevPlugin(env: Record<string, string>): Plugin {
         }
 
         try {
-          const chunks: Buffer[] = [];
-          for await (const chunk of req) {
-            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-          }
-          const rawBody = Buffer.concat(chunks).toString('utf8');
+          const [handlerMod, httpMod] = await Promise.all([
+            server.ssrLoadModule('/src/server/extractHandler.ts'),
+            server.ssrLoadModule('/src/server/httpRequest.ts'),
+          ]);
+
           let parsedBody: unknown = null;
           try {
-            parsedBody = rawBody ? JSON.parse(rawBody) : null;
-          } catch {
+            parsedBody = await httpMod.readJsonBodyWithLimit(req);
+          } catch (err) {
+            if (err instanceof httpMod.PayloadTooLargeError) {
+              res.statusCode = 413;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(
+                JSON.stringify({
+                  error: {
+                    code: 'PAYLOAD_TOO_LARGE',
+                    message: 'Request body is too large. Please paste a shorter order message.',
+                    retryable: false,
+                  },
+                })
+              );
+              return;
+            }
             res.statusCode = 400;
             res.setHeader('Content-Type', 'application/json');
             res.end(
@@ -57,15 +71,8 @@ function localApiDevPlugin(env: Record<string, string>): Plugin {
             return;
           }
 
-          const mod = await server.ssrLoadModule('/src/server/extractHandler.ts');
-          const clientIp =
-            (typeof req.headers['x-forwarded-for'] === 'string'
-              ? req.headers['x-forwarded-for'].split(',')[0]?.trim()
-              : undefined) ||
-            req.socket.remoteAddress ||
-            '127.0.0.1';
-
-          const result = await mod.handleExtractRequest(parsedBody, { clientIp });
+          const clientIp = httpMod.getTrustedClientIp(req);
+          const result = await handlerMod.handleExtractRequest(parsedBody, { clientIp });
 
           res.statusCode = result.status;
           res.setHeader('Content-Type', 'application/json');

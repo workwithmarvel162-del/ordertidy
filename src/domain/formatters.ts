@@ -39,11 +39,15 @@ export function formatDisplayDateTime(isoTimestamp: string): string {
   }).format(date);
 }
 
-export function formatItemLine(item: OrderItem): string {
-  const qty = item.quantity !== null ? String(item.quantity) : '?';
-  const unitPart = item.unit ? ` ${item.unit}` : '';
+export function formatItemLine(
+  item: OrderItem,
+  options: { includeEmptyUnit?: boolean } = {}
+): string {
   const variantPart = item.variant ? ` (${item.variant})` : '';
-  return `${qty}${unitPart} ${item.description}${variantPart}`.trim();
+  const qtyLabel = item.quantity !== null ? String(item.quantity) : '?';
+  const unitLabel = item.unit ?? (options.includeEmptyUnit ? 'Not specified' : null);
+  const details = unitLabel ? `Qty: ${qtyLabel} | Unit: ${unitLabel}` : `Qty: ${qtyLabel}`;
+  return `${item.description}${variantPart} — ${details}`.trim();
 }
 
 export function formatChecklistText(order: Order): string {
@@ -78,7 +82,7 @@ export function formatChecklistText(order: Order): string {
   lines.push('ITEMS:');
   for (const item of order.items) {
     const box = item.is_completed ? '☑' : '☐';
-    lines.push(`${box} ${formatItemLine(item)}`);
+    lines.push(`${box} ${formatItemLine(item, { includeEmptyUnit: true })}`);
     for (const note of item.notes) {
       lines.push(`   - ${note}`);
     }

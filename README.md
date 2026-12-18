@@ -19,7 +19,7 @@ OrderTidy is a mobile-first web app that turns messy customer order messages (pa
    cp .env.example .env.local
    ```
    Supported `LLM_PROVIDER` values:
-   - `gemini` (default model: `gemini-2.5-flash`)
+   - `gemini` (default model: `gemini-3.5-flash-lite`)
    - `openai` (default model: `gpt-4o-mini`)
 
 3. **Start local development server (includes `/api/extract` middleware):**

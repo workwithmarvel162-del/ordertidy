@@ -184,6 +184,8 @@ export async function handleExtractRequest(
         request_id: requestId,
         text_length: parsedRequest.data.text.length,
         latency_ms: latencyMs,
+        error_name: err instanceof Error ? err.name : 'UnknownError',
+        error_message: err instanceof Error ? err.message : String(err),
       })
     );
 

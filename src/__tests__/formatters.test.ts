@@ -8,8 +8,8 @@ describe('formatters', () => {
     const text = formatChecklistText(order);
 
     expect(text).toContain('ORDER CHECKLIST — Efua Mensah (Sample)');
-    expect(text).toContain('☑ 24 pieces Cupcakes (Red Velvet)');
-    expect(text).toContain('☐ 1 cake Birthday Cake (6-inch small)');
+    expect(text).toContain('☑ Cupcakes (Red Velvet) — Qty: 24 | Unit: pieces');
+    expect(text).toContain('☐ Birthday Cake (6-inch small) — Qty: 1 | Unit: cake');
     expect(text).toContain('SPECIAL INSTRUCTIONS:');
     expect(text).toContain('Cake inscription: Happy Birthday Kojo');
   });
@@ -26,6 +26,8 @@ describe('formatters', () => {
     const msg = formatConfirmationMessage(order);
 
     expect(msg).toContain('Hello, thank you for your order!');
+    expect(msg).toContain('• Cupcakes (Red Velvet) — Qty: 24 | Unit: pieces');
+    expect(msg).toContain('• Birthday Cake (6-inch small) — Qty: 1 | Unit: cake');
     expect(msg).not.toContain('null');
     expect(msg).not.toContain('undefined');
     expect(msg).toContain('Please let me know if everything looks correct!');

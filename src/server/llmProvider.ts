@@ -93,6 +93,11 @@ function stripMarkdownJsonFences(rawText: string): string {
   return fenceMatch?.[1] ? fenceMatch[1].trim() : trimmed;
 }
 
+function isPlaceholderApiKey(key: string): boolean {
+  const trimmed = key.trim();
+  return !trimmed || trimmed === 'your_api_key_here' || /^your[_-].*key/i.test(trimmed);
+}
+
 export class EnvLLMProvider implements LLMProvider {
   private readonly provider: 'gemini' | 'openai';
   private readonly apiKey: string;
@@ -107,16 +112,16 @@ export class EnvLLMProvider implements LLMProvider {
   }) {
     const rawProvider = (options?.provider ?? process.env.LLM_PROVIDER ?? 'gemini').toLowerCase();
     this.provider = rawProvider === 'openai' ? 'openai' : 'gemini';
-    this.apiKey = options?.apiKey ?? process.env.LLM_API_KEY ?? '';
+    this.apiKey = (options?.apiKey ?? process.env.LLM_API_KEY ?? '').trim();
     this.model =
       options?.model ??
       process.env.LLM_MODEL ??
-      (this.provider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash');
+      (this.provider === 'openai' ? 'gpt-4o-mini' : 'gemini-3.5-flash-lite');
     this.timeoutMs = options?.timeoutMs ?? 15000;
   }
 
   async extractOrderJson(input: { text: string; timezone?: string }): Promise<unknown> {
-    if (!this.apiKey) {
+    if (isPlaceholderApiKey(this.apiKey)) {
       throw new ProviderNotConfiguredError();
     }
 
@@ -142,11 +147,14 @@ export class EnvLLMProvider implements LLMProvider {
     input: { text: string; timezone?: string },
     signal: AbortSignal
   ): Promise<unknown> {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`;
     const response = await fetch(url, {
       method: 'POST',
       signal,
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': this.apiKey,
+      },
       body: JSON.stringify({
         systemInstruction: {
           parts: [{ text: EXTRACTION_SYSTEM_PROMPT }],
@@ -159,7 +167,7 @@ export class EnvLLMProvider implements LLMProvider {
         ],
         generationConfig: {
           temperature: 0,
-          maxOutputTokens: 1400,
+          maxOutputTokens: 4096,
           responseMimeType: 'application/json',
           responseSchema: GEMINI_RESPONSE_SCHEMA,
         },
@@ -167,7 +175,16 @@ export class EnvLLMProvider implements LLMProvider {
     });
 
     if (!response.ok) {
-      throw new ProviderRequestError(`Gemini API returned HTTP ${response.status}`);
+      let detail = '';
+      try {
+        const errJson = (await response.json()) as { error?: { message?: string; status?: string } };
+        if (errJson.error?.message) {
+          detail = ` (${errJson.error.status ?? response.status}: ${errJson.error.message})`;
+        }
+      } catch {
+        // ignore body parse failure
+      }
+      throw new ProviderRequestError(`Gemini API returned HTTP ${response.status}${detail}`);
     }
 
     const data = (await response.json()) as {

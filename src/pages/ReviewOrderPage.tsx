@@ -20,6 +20,13 @@ import {
   evaluateOrderIssues,
   transitionOrderStatus,
 } from '../domain/orderRules.ts';
+import {
+  composeTimeSelectValue,
+  getMinuteOptions,
+  HOUR_OPTIONS,
+  parseTimeSelectParts,
+  type TimePeriod,
+} from '../domain/time.ts';
 import type { FulfillmentType, Order, OrderItem } from '../shared/schemas.ts';
 import { orderRepository } from '../storage/localStorageRepo.ts';
 
@@ -33,6 +40,9 @@ export function ReviewOrderPage() {
   const [showSourceMobile, setShowSourceMobile] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [newInstruction, setNewInstruction] = useState('');
+  const [timePeriod, setTimePeriod] = useState<TimePeriod>('AM');
+  const [timeMinute, setTimeMinute] = useState<string>('00');
+  const [notesDraftByItemId, setNotesDraftByItemId] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let active = true;
@@ -47,6 +57,14 @@ export function ReviewOrderPage() {
         const evaluated = { ...found, issues: evaluateOrderIssues(found) };
         setOriginalOrder(found);
         setDraft(evaluated);
+        const initialParts = parseTimeSelectParts(found.confirmed_time ?? found.requested_time);
+        setTimePeriod(initialParts.period);
+        setTimeMinute(initialParts.minute);
+        const initialNotes: Record<string, string> = {};
+        for (const item of evaluated.items) {
+          initialNotes[item.id] = item.notes.join(', ');
+        }
+        setNotesDraftByItemId(initialNotes);
       }
       setLoading(false);
     };
@@ -96,12 +114,14 @@ export function ReviewOrderPage() {
 
   const addItem = () => {
     if (!draft) return;
+    const newId = generateId();
+    setNotesDraftByItemId((prev) => ({ ...prev, [newId]: '' }));
     updateDraft((prev) => ({
       ...prev,
       items: [
         ...prev.items,
         {
-          id: generateId(),
+          id: newId,
           order_id: prev.id,
           description: '',
           quantity: null,
@@ -116,6 +136,11 @@ export function ReviewOrderPage() {
   };
 
   const removeItem = (itemId: string) => {
+    setNotesDraftByItemId((prev) => {
+      const next = { ...prev };
+      delete next[itemId];
+      return next;
+    });
     updateDraft((prev) => ({
       ...prev,
       items: prev.items.filter((item) => item.id !== itemId),
@@ -357,7 +382,11 @@ export function ReviewOrderPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="confirmed_date" className="block text-xs font-semibold text-stone-700 mb-1">
-                    Confirmed Calendar Date *
+                    {evaluatedDraft.fulfillment_type === 'pickup'
+                      ? 'Confirmed Pickup Date *'
+                      : evaluatedDraft.fulfillment_type === 'delivery'
+                        ? 'Confirmed Delivery Date *'
+                        : 'Confirmed Calendar Date *'}
                   </label>
                   <input
                     id="confirmed_date"
@@ -373,24 +402,123 @@ export function ReviewOrderPage() {
                   />
                 </div>
 
-                <div>
-                  <label htmlFor="confirmed_time" className="block text-xs font-semibold text-stone-700 mb-1">
-                    Confirmed Time
-                  </label>
-                  <input
-                    id="confirmed_time"
-                    type="text"
-                    value={evaluatedDraft.confirmed_time ?? evaluatedDraft.requested_time ?? ''}
-                    onChange={(e) =>
-                      updateDraft((prev) => ({
-                        ...prev,
-                        confirmed_time: e.target.value.trim() ? e.target.value : null,
-                      }))
-                    }
-                    placeholder="e.g. 2:00 PM"
-                    className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-                  />
-                </div>
+                {(() => {
+                  const effectiveTime =
+                    evaluatedDraft.confirmed_time ?? evaluatedDraft.requested_time;
+                  const parsedTime = parseTimeSelectParts(effectiveTime);
+                  const activeHour = parsedTime.hour;
+                  const activeMinute = activeHour ? parsedTime.minute : timeMinute;
+                  const activePeriod = effectiveTime ? parsedTime.period : timePeriod;
+                  const minuteChoices = getMinuteOptions(activeMinute);
+
+                  return (
+                    <div>
+                      <span className="block text-xs font-semibold text-stone-700 mb-1">
+                        {evaluatedDraft.fulfillment_type === 'pickup'
+                          ? 'Confirmed Pickup Time'
+                          : evaluatedDraft.fulfillment_type === 'delivery'
+                            ? 'Confirmed Delivery Time'
+                            : 'Confirmed Time'}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <label htmlFor="confirmed_time_hour" className="sr-only">
+                          Hour
+                        </label>
+                        <select
+                          id="confirmed_time_hour"
+                          value={activeHour}
+                          onChange={(e) => {
+                            const nextHour = e.target.value;
+                            if (!nextHour) {
+                              updateDraft((prev) => ({
+                                ...prev,
+                                confirmed_time: null,
+                                requested_time: null,
+                              }));
+                              return;
+                            }
+                            updateDraft((prev) => ({
+                              ...prev,
+                              confirmed_time: composeTimeSelectValue(
+                                nextHour,
+                                activeMinute,
+                                activePeriod
+                              ),
+                            }));
+                          }}
+                          className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                        >
+                          <option value="">Hour</option>
+                          {HOUR_OPTIONS.map((h) => (
+                            <option key={h} value={h}>
+                              {h}
+                            </option>
+                          ))}
+                        </select>
+
+                        <span className="text-stone-500 font-bold" aria-hidden="true">
+                          :
+                        </span>
+
+                        <label htmlFor="confirmed_time_minute" className="sr-only">
+                          Minute
+                        </label>
+                        <select
+                          id="confirmed_time_minute"
+                          value={activeMinute}
+                          onChange={(e) => {
+                            const nextMinute = e.target.value;
+                            setTimeMinute(nextMinute);
+                            if (activeHour) {
+                              updateDraft((prev) => ({
+                                ...prev,
+                                confirmed_time: composeTimeSelectValue(
+                                  activeHour,
+                                  nextMinute,
+                                  activePeriod
+                                ),
+                              }));
+                            }
+                          }}
+                          className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                        >
+                          {minuteChoices.map((m) => (
+                            <option key={m} value={m}>
+                              {m}
+                            </option>
+                          ))}
+                        </select>
+
+                        <label htmlFor="confirmed_time_period" className="sr-only">
+                          AM or PM
+                        </label>
+                        <select
+                          id="confirmed_time_period"
+                          value={activePeriod}
+                          onChange={(e) => {
+                            const nextPeriod: TimePeriod =
+                              e.target.value === 'PM' ? 'PM' : 'AM';
+                            setTimePeriod(nextPeriod);
+                            if (activeHour) {
+                              updateDraft((prev) => ({
+                                ...prev,
+                                confirmed_time: composeTimeSelectValue(
+                                  activeHour,
+                                  activeMinute,
+                                  nextPeriod
+                                ),
+                              }));
+                            }
+                          }}
+                          className="w-20 shrink-0 min-h-[44px] rounded-xl border border-stone-300 bg-white px-2.5 py-2 font-semibold text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                        >
+                          <option value="AM">AM</option>
+                          <option value="PM">PM</option>
+                        </select>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {evaluatedDraft.fulfillment_type !== 'pickup' && (
@@ -560,15 +688,20 @@ export function ReviewOrderPage() {
                         <input
                           id={`item-notes-${item.id}`}
                           type="text"
-                          value={item.notes.join(', ')}
-                          onChange={(e) =>
+                          value={notesDraftByItemId[item.id] ?? item.notes.join(', ')}
+                          onChange={(e) => {
+                            const rawText = e.target.value;
+                            setNotesDraftByItemId((prev) => ({
+                              ...prev,
+                              [item.id]: rawText,
+                            }));
                             updateItem(item.id, {
-                              notes: e.target.value
+                              notes: rawText
                                 .split(',')
                                 .map((s) => s.trim())
                                 .filter(Boolean),
-                            })
-                          }
+                            });
+                          }}
                           placeholder="e.g. Less sugar, gold topper"
                           className="w-full min-h-[44px] rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                         />

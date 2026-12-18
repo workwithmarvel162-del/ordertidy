@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { handleExtractRequest } from '../server/extractHandler.ts';
-import { ProviderTimeoutError, type LLMProvider } from '../server/llmProvider.ts';
+import { EnvLLMProvider, ProviderTimeoutError, type LLMProvider } from '../server/llmProvider.ts';
 import { SlidingWindowRateLimiter } from '../server/rateLimiter.ts';
 
 describe('handleExtractRequest', () => {
@@ -120,5 +120,74 @@ describe('handleExtractRequest', () => {
       { clientIp: '1.2.3.4', provider: okProvider, rateLimiter: limiter }
     );
     expect(second.status).toBe(429);
+  });
+
+  it('returns 500 PROVIDER_NOT_CONFIGURED when LLM_API_KEY is still the placeholder value', async () => {
+    const placeholderProvider = new EnvLLMProvider({
+      provider: 'gemini',
+      apiKey: 'your_api_key_here',
+    });
+
+    const res = await handleExtractRequest(
+      { text: '10 meatpies for Friday' },
+      { provider: placeholderProvider, rateLimiter: new SlidingWindowRateLimiter(10, 60) }
+    );
+
+    expect(res.status).toBe(500);
+    if ('error' in res.body) {
+      expect(res.body.error.code).toBe('PROVIDER_NOT_CONFIGURED');
+    }
+  });
+
+  it('sends the Gemini API key via x-goog-api-key header rather than the URL', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    customer: { name: 'Ama', contact: null },
+                    items: [],
+                    fulfillment: {
+                      type: 'pickup',
+                      requested_date_text: null,
+                      requested_date: null,
+                      requested_time: null,
+                      address: null,
+                    },
+                    special_instructions: [],
+                    issues: [],
+                    summary: null,
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    });
+
+    vi.stubGlobal('fetch', mockFetch);
+    try {
+      const provider = new EnvLLMProvider({
+        provider: 'gemini',
+        apiKey: 'test-secret-key-1234',
+        model: 'gemini-3.5-flash-lite',
+      });
+      await provider.extractOrderJson({ text: '10 meatpies' });
+
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      const [calledUrl, calledInit] = mockFetch.mock.calls[0] as [string, RequestInit];
+      expect(calledUrl).not.toContain('key=');
+      expect(calledUrl).not.toContain('test-secret-key-1234');
+      expect((calledInit.headers as Record<string, string>)['x-goog-api-key']).toBe(
+        'test-secret-key-1234'
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
