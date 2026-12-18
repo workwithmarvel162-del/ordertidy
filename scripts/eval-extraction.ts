@@ -1,7 +1,48 @@
 import 'node:process';
-import { handleExtractRequest } from '../src/server/extractHandler.ts';
+import { handleExtractRequest, type HandlerResult } from '../src/server/extractHandler.ts';
 import { SlidingWindowRateLimiter } from '../src/server/rateLimiter.ts';
-import { EVAL_FIXTURES } from './eval-fixtures.ts';
+import { EVAL_FIXTURES, type EvalFixture } from './eval-fixtures.ts';
+
+/**
+ * Provider outages (503) and free-tier quota (429) are transient and say
+ * nothing about extraction quality, so retry those with backoff. The
+ * production endpoint stays single-call by design.
+ */
+const RETRYABLE_ERROR_CODES = new Set(['EXTRACTION_FAILED', 'RATE_LIMITED', 'AI_TIMEOUT']);
+const MAX_ATTEMPTS = 3;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function extractWithRetry(
+  fixture: EvalFixture,
+  limiter: SlidingWindowRateLimiter
+): Promise<HandlerResult> {
+  for (let attempt = 1; ; attempt += 1) {
+    const res = await handleExtractRequest(
+      { text: fixture.input, timezone: 'Africa/Accra' },
+      { clientIp: 'eval-runner', rateLimiter: limiter }
+    );
+
+    const errorCode = 'error' in res.body ? res.body.error.code : null;
+    if (attempt >= MAX_ATTEMPTS || errorCode === null || !RETRYABLE_ERROR_CODES.has(errorCode)) {
+      return res;
+    }
+
+    const retryAfterSeconds =
+      'error' in res.body ? res.body.error.retry_after_seconds : undefined;
+    const delayMs =
+      errorCode === 'RATE_LIMITED'
+        ? Math.min(65_000, Math.max(5_000, (retryAfterSeconds ?? 60) * 1000))
+        : 2_000 * attempt;
+
+    console.warn(
+      `  [retry] [${fixture.id}] ${errorCode} on attempt ${attempt}/${MAX_ATTEMPTS}; retrying in ${Math.round(delayMs / 1000)}s...`
+    );
+    await sleep(delayMs);
+  }
+}
 
 async function main() {
   if (!process.env.LLM_API_KEY) {
@@ -14,10 +55,7 @@ async function main() {
   let failed = 0;
 
   for (const fixture of EVAL_FIXTURES) {
-    const res = await handleExtractRequest(
-      { text: fixture.input, timezone: 'Africa/Accra' },
-      { clientIp: 'eval-runner', rateLimiter: limiter }
-    );
+    const res = await extractWithRetry(fixture, limiter);
 
     const errors: string[] = [];
     if (res.status !== fixture.expectStatus) {
