@@ -150,6 +150,7 @@ export type ExtractErrorCode =
   | 'INPUT_EMPTY'
   | 'INPUT_TOO_LONG'
   | 'RATE_LIMITED'
+  | 'RATE_LIMIT_UNAVAILABLE'
   | 'AI_TIMEOUT'
   | 'AI_INVALID_OUTPUT'
   | 'EXTRACTION_FAILED'

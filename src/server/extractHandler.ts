@@ -13,9 +13,12 @@ import {
   ProviderTimeoutError,
   type LLMProvider,
 } from './llmProvider.js';
-import { SlidingWindowRateLimiter } from './rateLimiter.js';
+import {
+  createDefaultExtractionRateLimiter,
+  type ExtractionRateLimiter,
+} from './sharedRateLimiter.js';
 
-const defaultRateLimiter = new SlidingWindowRateLimiter(10, 60);
+const defaultRateLimiter = createDefaultExtractionRateLimiter();
 
 export interface HandlerResult {
   status: number;
@@ -26,7 +29,7 @@ export interface HandlerResult {
 export interface HandlerOptions {
   clientIp?: string;
   provider?: LLMProvider;
-  rateLimiter?: SlidingWindowRateLimiter;
+  rateLimiter?: ExtractionRateLimiter;
 }
 
 export async function handleExtractRequest(
@@ -62,20 +65,33 @@ export async function handleExtractRequest(
     };
   }
 
-  // 2. Enforce per-IP rate limit
-  const rateCheck = limiter.check(clientIp);
-  if (!rateCheck.allowed) {
+  // 2. Enforce rate limits (in-memory pre-check + shared cross-instance enforcement)
+  const rateCheck = await limiter.check(clientIp);
+  if (rateCheck.status === 'limited') {
     return {
       status: 429,
-      headers: rateCheck.retryAfterSeconds
-        ? { 'Retry-After': String(rateCheck.retryAfterSeconds) }
-        : undefined,
+      headers: { 'Retry-After': String(rateCheck.retryAfterSeconds) },
       body: {
         error: {
           code: 'RATE_LIMITED',
-          message: 'Too many extraction requests. Please wait a moment before trying again.',
+          message: rateCheck.message,
           retryable: true,
           retry_after_seconds: rateCheck.retryAfterSeconds,
+        },
+      },
+    };
+  }
+
+  if (rateCheck.status === 'unavailable') {
+    return {
+      status: 503,
+      headers: { 'Retry-After': '60' },
+      body: {
+        error: {
+          code: 'RATE_LIMIT_UNAVAILABLE',
+          message: rateCheck.message,
+          retryable: true,
+          retry_after_seconds: 60,
         },
       },
     };

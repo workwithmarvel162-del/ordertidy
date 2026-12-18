@@ -1,6 +1,8 @@
 import 'node:process';
 import { handleExtractRequest, type HandlerResult } from '../src/server/extractHandler.ts';
+import { getRateLimitConfig } from '../src/server/rateLimitConfig.ts';
 import { SlidingWindowRateLimiter } from '../src/server/rateLimiter.ts';
+import { ExtractionRateLimiter } from '../src/server/sharedRateLimiter.ts';
 import { EVAL_FIXTURES, type EvalFixture } from './eval-fixtures.ts';
 
 /**
@@ -17,7 +19,7 @@ function sleep(ms: number): Promise<void> {
 
 async function extractWithRetry(
   fixture: EvalFixture,
-  limiter: SlidingWindowRateLimiter
+  limiter: ExtractionRateLimiter
 ): Promise<HandlerResult> {
   for (let attempt = 1; ; attempt += 1) {
     const res = await handleExtractRequest(
@@ -50,7 +52,12 @@ async function main() {
     process.exit(1);
   }
 
-  const limiter = new SlidingWindowRateLimiter(100, 500);
+  // Eval runs must not consume the production shared budget, so the shared store is disabled.
+  const limiter = new ExtractionRateLimiter({
+    config: getRateLimitConfig({ NODE_ENV: 'test' } as NodeJS.ProcessEnv),
+    localLimiter: new SlidingWindowRateLimiter(100, 500),
+    sharedStore: null,
+  });
   let passed = 0;
   let failed = 0;
 

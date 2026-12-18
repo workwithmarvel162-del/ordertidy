@@ -1,7 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
 import { handleExtractRequest } from '../server/extractHandler.ts';
 import { EnvLLMProvider, ProviderTimeoutError, type LLMProvider } from '../server/llmProvider.ts';
+import { getRateLimitConfig } from '../server/rateLimitConfig.ts';
 import { SlidingWindowRateLimiter } from '../server/rateLimiter.ts';
+import {
+  ExtractionRateLimiter,
+  type SharedRateLimitStore,
+} from '../server/sharedRateLimiter.ts';
+
+function createTestRateLimiter(
+  localLimiter: SlidingWindowRateLimiter = new SlidingWindowRateLimiter(10, 60),
+  sharedStore: SharedRateLimitStore | null = null
+): ExtractionRateLimiter {
+  return new ExtractionRateLimiter({
+    config: getRateLimitConfig({ NODE_ENV: 'test' } as NodeJS.ProcessEnv),
+    localLimiter,
+    sharedStore,
+  });
+}
 
 describe('handleExtractRequest', () => {
   it('rejects empty input with 400', async () => {
@@ -43,7 +59,7 @@ describe('handleExtractRequest', () => {
 
     const res = await handleExtractRequest(
       { text: '30 chocolate cupcakes to East Legon Friday 2pm' },
-      { provider: mockProvider, rateLimiter: new SlidingWindowRateLimiter(10, 60) }
+      { provider: mockProvider, rateLimiter: createTestRateLimiter() }
     );
 
     expect(res.status).toBe(200);
@@ -61,7 +77,7 @@ describe('handleExtractRequest', () => {
 
     const res = await handleExtractRequest(
       { text: '10 meatpies for tomorrow' },
-      { provider: badProvider, rateLimiter: new SlidingWindowRateLimiter(10, 60) }
+      { provider: badProvider, rateLimiter: createTestRateLimiter() }
     );
     expect(res.status).toBe(502);
     if ('error' in res.body) {
@@ -79,7 +95,7 @@ describe('handleExtractRequest', () => {
 
     const res = await handleExtractRequest(
       { text: '10 meatpies for tomorrow' },
-      { provider: timeoutProvider, rateLimiter: new SlidingWindowRateLimiter(10, 60) }
+      { provider: timeoutProvider, rateLimiter: createTestRateLimiter() }
     );
     expect(res.status).toBe(504);
     if ('error' in res.body) {
@@ -107,7 +123,7 @@ describe('handleExtractRequest', () => {
         };
       },
     };
-    const limiter = new SlidingWindowRateLimiter(1, 5);
+    const limiter = createTestRateLimiter(new SlidingWindowRateLimiter(1, 5));
 
     const first = await handleExtractRequest(
       { text: '10 meatpies' },
@@ -130,7 +146,7 @@ describe('handleExtractRequest', () => {
 
     const res = await handleExtractRequest(
       { text: '10 meatpies for Friday' },
-      { provider: placeholderProvider, rateLimiter: new SlidingWindowRateLimiter(10, 60) }
+      { provider: placeholderProvider, rateLimiter: createTestRateLimiter() }
     );
 
     expect(res.status).toBe(500);
@@ -188,6 +204,54 @@ describe('handleExtractRequest', () => {
       );
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+
+  it('returns 503 RATE_LIMIT_UNAVAILABLE when the shared store fails (fail closed)', async () => {
+    const failingStore: SharedRateLimitStore = {
+      async consume() {
+        throw new Error('redis down');
+      },
+    };
+    const mustNotRunProvider: LLMProvider = {
+      async extractOrderJson() {
+        throw new Error('provider must not be called when the limiter is unavailable');
+      },
+    };
+
+    const res = await handleExtractRequest(
+      { text: '10 meatpies' },
+      {
+        clientIp: '1.2.3.4',
+        provider: mustNotRunProvider,
+        rateLimiter: createTestRateLimiter(new SlidingWindowRateLimiter(10, 60), failingStore),
+      }
+    );
+
+    expect(res.status).toBe(503);
+    if ('error' in res.body) {
+      expect(res.body.error.code).toBe('RATE_LIMIT_UNAVAILABLE');
+      expect(res.body.error.retryable).toBe(true);
+    }
+  });
+
+  it('returns 429 with the shared daily-cap message when the global cap is reached', async () => {
+    const cappedStore: SharedRateLimitStore = {
+      async consume() {
+        return { allowed: false, reason: 'global_day', retryAfterSeconds: 3600 };
+      },
+    };
+
+    const res = await handleExtractRequest(
+      { text: '10 meatpies' },
+      { clientIp: '1.2.3.4', rateLimiter: createTestRateLimiter(undefined, cappedStore) }
+    );
+
+    expect(res.status).toBe(429);
+    if ('error' in res.body) {
+      expect(res.body.error.code).toBe('RATE_LIMITED');
+      expect(res.body.error.message).toContain('daily extraction capacity');
+      expect(res.body.error.retry_after_seconds).toBe(3600);
     }
   });
 });
