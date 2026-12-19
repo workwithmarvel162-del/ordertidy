@@ -92,28 +92,30 @@ export function CreateOrderPage() {
 
   return (
     <Layout>
-      <div className="space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            to="/"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-stone-700 hover:text-brand transition"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Orders</span>
-          </Link>
-        </div>
+      <div className="flex flex-col gap-5">
+        <Link
+          to="/"
+          className="inline-flex min-h-[44px] items-center gap-1.5 self-start text-sm font-semibold text-stone-600 transition hover:text-brand"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back to Orders</span>
+        </Link>
 
-        <section className="rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm space-y-4">
-          <div className="space-y-1">
+        <section className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand/60">
+              Step 1 · Paste
+            </p>
             <h1 className="text-xl font-bold text-stone-900">Paste Customer Order</h1>
             <p className="text-sm text-stone-600">
-              Copy the customer&apos;s message or follow-up changes from WhatsApp and paste them below.
+              Copy the customer&apos;s message and any follow-up changes from WhatsApp, then paste
+              them below.
             </p>
           </div>
 
           {/* Sample presets */}
-          <div className="space-y-2">
-            <span className="block text-xs font-semibold uppercase tracking-wide text-stone-500">
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
               Or try a sample message
             </span>
             <div className="flex flex-wrap gap-2">
@@ -126,7 +128,7 @@ export function CreateOrderPage() {
                     setText(preset.text);
                     setErrorMsg(null);
                   }}
-                  className="min-h-[36px] rounded-full border border-stone-300 bg-subtle/60 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-subtle disabled:opacity-50 transition"
+                  className="min-h-[36px] rounded-full bg-subtle/70 px-3 py-1.5 text-xs font-semibold text-stone-600 transition hover:bg-brand-light/60 hover:text-brand disabled:opacity-50"
                 >
                   {preset.label}
                 </button>
@@ -135,7 +137,7 @@ export function CreateOrderPage() {
           </div>
 
           {/* Textarea & Paste button */}
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="customer-message" className="text-sm font-semibold text-stone-800">
                 Customer message
@@ -144,7 +146,7 @@ export function CreateOrderPage() {
                 type="button"
                 disabled={isExtracting}
                 onClick={() => void handlePasteFromClipboard()}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-subtle disabled:opacity-50 transition"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1 text-xs font-semibold text-stone-600 transition hover:bg-subtle disabled:opacity-50"
               >
                 <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Paste from clipboard</span>
@@ -152,13 +154,15 @@ export function CreateOrderPage() {
             </div>
 
             {pasteFeedback && (
-              <p className="text-xs text-warn-text bg-warn-bg rounded-lg px-3 py-2" role="status">
+              <p className="rounded-lg bg-warn-bg px-3 py-2 text-xs text-warn-text" role="status">
                 {pasteFeedback}
               </p>
             )}
 
             <textarea
               id="customer-message"
+              name="customer-message"
+              autoComplete="off"
               rows={7}
               value={text}
               disabled={isExtracting}
@@ -166,27 +170,32 @@ export function CreateOrderPage() {
                 setText(e.target.value);
                 if (errorMsg) setErrorMsg(null);
               }}
-              placeholder="Example: Hi Ama, it's Efua. I want 24 vanilla cupcakes for Saturday 2pm at East Legon. Actually make them red velvet instead..."
-              className="w-full min-h-[190px] rounded-xl border border-stone-300 bg-white p-3.5 text-stone-900 placeholder:text-stone-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-stone-50"
+              placeholder="Example: Hi Ama, it's Efua. I want 24 vanilla cupcakes for Saturday 2pm at East Legon. Actually make them red velvet instead…"
+              className="min-h-[190px] w-full rounded-2xl border border-stone-200 bg-canvas/40 p-3.5 text-stone-900 placeholder:text-stone-400 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 disabled:bg-stone-50"
             />
 
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between gap-3 text-xs">
               <span className="text-stone-500">
                 Includes corrections? Paste all relevant messages together.
               </span>
-              <span className={isTooLong ? 'font-semibold text-danger-text' : 'text-stone-500'}>
+              <span
+                className={`shrink-0 tabular-nums ${
+                  isTooLong ? 'font-semibold text-danger-text' : 'text-stone-500'
+                }`}
+              >
                 {trimmedLength.toLocaleString()} / {MAX_ORDER_TEXT_LENGTH.toLocaleString()}
               </span>
             </div>
           </div>
 
           {/* Privacy Guidance */}
-          <div className="flex items-start gap-2.5 rounded-xl bg-subtle/80 px-3.5 py-3 text-xs text-stone-700">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-brand mt-0.5" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 rounded-xl bg-subtle/50 px-3.5 py-3 text-xs leading-relaxed text-stone-600">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
             <p>
-              <strong>Privacy note:</strong> Make sure you have permission to use customer details
-              you submit, and avoid pasting sensitive IDs or payment numbers. Pasted text is sent
-              to our AI extractor to structure the order and saved only in this browser.
+              <strong className="text-stone-800">Privacy:</strong> make sure you have permission
+              to use the customer details you submit, and avoid pasting IDs or payment numbers.
+              Text is sent to our AI extractor to structure the order and saved only in this
+              browser.
             </p>
           </div>
 
@@ -194,17 +203,17 @@ export function CreateOrderPage() {
           {errorMsg && (
             <div
               role="alert"
-              className="rounded-xl border border-red-300 bg-danger-bg p-3.5 text-sm text-danger-text space-y-2"
+              className="flex flex-col gap-2 rounded-xl border border-red-200 bg-danger-bg/60 p-3.5 text-sm text-danger-text"
             >
               <div className="flex items-start gap-2">
-                <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                 <p className="font-medium">{errorMsg}</p>
               </div>
               {canRetry && (
                 <button
                   type="button"
                   onClick={() => void handleExtract()}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-red-800 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-900 transition"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 self-start rounded-lg bg-red-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-900"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Retry Extraction</span>
@@ -214,17 +223,17 @@ export function CreateOrderPage() {
           )}
 
           {/* Primary Actions */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div className="flex flex-col justify-between gap-3 border-t border-stone-100 pt-4 sm:flex-row sm:items-center">
             <button
               type="button"
               disabled={isExtracting || isTooLong}
               onClick={() => void handleExtract()}
-              className="w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover disabled:opacity-60 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-card transition hover:bg-brand-hover hover:shadow-lift disabled:opacity-60 sm:w-auto"
             >
               {isExtracting ? (
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                  <span>Extracting order details...</span>
+                  <span>Extracting order details…</span>
                 </>
               ) : (
                 <>
@@ -238,7 +247,7 @@ export function CreateOrderPage() {
               type="button"
               disabled={isExtracting}
               onClick={() => void handleManualFallback()}
-              className="min-h-[44px] text-sm font-semibold text-stone-600 hover:text-brand underline underline-offset-2 transition"
+              className="min-h-[44px] text-sm font-semibold text-stone-500 underline underline-offset-2 transition hover:text-brand"
             >
               Or enter order manually
             </button>

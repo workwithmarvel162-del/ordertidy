@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OrderTidy logo options</title>
+    <style>
+      :root {
+        --canvas: #faf7f2;
+        --surface: #ffffff;
+        --subtle: #f3ede2;
+        --brand: #1b4332;
+        --brand-hover: #2d6a4f;
+        --accent: #f4d35e;
+        --ink: #1c1917;
+        --muted: #78716c;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px;
+        background: var(--canvas);
+        background-image:
+          radial-gradient(60rem 32rem at 85% -10%, rgba(27, 67, 50, 0.06), transparent 60%),
+          radial-gradient(48rem 28rem at -10% 10%, rgba(244, 211, 94, 0.12), transparent 60%);
+        color: var(--ink);
+        font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      p.lead { margin: 0 0 28px; color: var(--muted); font-size: 14px; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+        max-width: 1180px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid #e7e1d8;
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 10px 30px -18px rgba(28, 25, 23, 0.18);
+      }
+      .icon-wrap { display: flex; justify-content: center; padding: 6px 0 18px; }
+      .icon-wrap svg { width: 132px; height: 132px; display: block; }
+      .lockup {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 10px 0 16px;
+        border-top: 1px solid var(--subtle);
+        border-bottom: 1px solid var(--subtle);
+        margin-bottom: 14px;
+      }
+      .lockup svg { width: 34px; height: 34px; }
+      .lockup .wordmark { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--brand); }
+      .card h2 { font-size: 15px; margin: 0 0 4px; }
+      .card p { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0; }
+      .letter { font-size: 11px; font-weight: 800; color: var(--brand-hover); letter-spacing: 0.12em; text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <h1>OrderTidy logo options</h1>
+    <p class="lead">Pick a direction (A–E). Each is shown as an app icon and in the header lockup.</p>
+
+    <div class="grid">
+      <!-- A: Chat to check -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="16" fill="#1B4332" />
+            <path d="M14 20a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H31l-9 8v-8h-0a8 8 0 0 1-8-8V20Z" fill="#FAF7F2" />
+            <path d="M24 26.5l5 5 11-11" stroke="#1B4332" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="44" cy="44" r="6" fill="#F4D35E" />
+          </svg>
+        </div>
+        <div class="lockup">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="16" fill="#1B4332" />
+            <path d="M14 20a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H31l-9 8v-8h-0a8 8 0 0 1-8-8V20Z" fill="#FAF7F2" />
+            <path d="M24 26.5l5 5 11-11" stroke="#1B4332" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="44" cy="44" r="6" fill="#F4D35E" />
+          </svg>
+          <span class="wordmark">OrderTidy</span>
+        </div>
+        <span class="letter">Option A</span>
+        <h2>Chat → Check</h2>
+        <p>The customer's message with a check inside: the core promise (messy chat becomes a finished order). Yellow dot adds warmth.</p>
+      </div>
+
+      <!-- B: Tidy stack -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="16" fill="#1B4332" />
+            <rect x="25" y="10" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.3" />
+            <rect x="20" y="14" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.55" />
+            <rect x="14" y="18" width="27" height="36" rx="6" fill="#FAF7F2" />
+            <path d="M20 29l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="20" y1="39" x2="35" y2="39" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" />
+            <line x1="20" y1="45" x2="30" y2="45" stroke="#F4D35E" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="lockup">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="16" fill="#1B4332" />
+            <rect x="25" y="10" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.3" />
+            <rect x="20" y="14" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.55" />
+            <rect x="14" y="18" width="27" height="36" rx="6" fill="#FAF7F2" />
+            <path d="M20 29l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="20" y1="39" x2="35" y2="39" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" />
+            <line x1="20" y1="45" x2="30" y2="45" stroke="#F4D35E" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <span class="wordmark">OrderTidy</span>
+        </div>
+        <span class="letter">Option B</span>
+        <h2>Tidy Stack</h2>
+        <p>A messy pile settling into one clean, checked order. Says "organised" without any words.</p>
+      </div>
+
+      <!-- C: Receipt check -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="16" fill="#1B4332" />
+            <path d="M19 10h26v40l-4.33 -3 -4.34 3 -4.33 -3 -4.34 3 -4.33 -3 -4.33 3V10Z" fill="#FAF7F2" />
+            <line x1="25" y1="19" x2="39" y2="19" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" />
+            <line x1="25" y1="26" x2="35" y2="26" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" />
+            <path d="M24 34l4 4 9-9" stroke="#1B4332" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="41" cy="43" r="7" fill="#F4D35E" />
+            <path d="M38 43l2 2 4-4" stroke="#1B4332" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="lockup">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="16" fill="#1B4332" />
+            <path d="M19 10h26v40l-4.33 -3 -4.34 3 -4.33 -3 -4.34 3 -4.33 -3 -4.33 3V10Z" fill="#FAF7F2" />
+            <line x1="25" y1="19" x2="39" y2="19" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" />
+            <line x1="25" y1="26" x2="35" y2="26" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" />
+            <path d="M24 34l4 4 9-9" stroke="#1B4332" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="41" cy="43" r="7" fill="#F4D35E" />
+            <path d="M38 43l2 2 4-4" stroke="#1B4332" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="wordmark">OrderTidy</span>
+        </div>
+        <span class="letter">Option C</span>
+        <h2>Receipt Check</h2>
+        <p>A receipt (the order) with a verified check. Feels commercial and trustworthy; the yellow seal adds a stamp of approval.</p>
+      </div>
+
+      <!-- D: Monogram -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="16" fill="#1B4332" />
+            <circle cx="30" cy="31" r="16" stroke="#FAF7F2" stroke-width="6" />
+            <path d="M23 32l6 6 14-15" stroke="#F4D35E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="lockup">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="16" fill="#1B4332" />
+            <circle cx="30" cy="31" r="16" stroke="#FAF7F2" stroke-width="6" />
+            <path d="M23 32l6 6 14-15" stroke="#F4D35E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="wordmark">OrderTidy</span>
+        </div>
+        <span class="letter">Option D</span>
+        <h2>Monogram O</h2>
+        <p>The O of OrderTidy drawn as a loop, closed by a bold check. Most "brand-like" and scales down to a favicon well.</p>
+      </div>
+
+      <!-- E: Package check -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="16" fill="#1B4332" />
+            <path d="M32 9l19 9.5v22L32 50 13 40.5v-22L32 9Z" fill="#FAF7F2" />
+            <path d="M13 18.5L32 28l19-9.5M32 28v22" stroke="#1B4332" stroke-width="3" stroke-linejoin="round" opacity="0.35" />
+            <path d="M23 33l6 6 12-13" stroke="#1B4332" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="45" cy="45" r="6" fill="#F4D35E" />
+          </svg>
+        </div>
+        <div class="lockup">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="16" fill="#1B4332" />
+            <path d="M32 9l19 9.5v22L32 50 13 40.5v-22L32 9Z" fill="#FAF7F2" />
+            <path d="M13 18.5L32 28l19-9.5M32 28v22" stroke="#1B4332" stroke-width="3" stroke-linejoin="round" opacity="0.35" />
+            <path d="M23 33l6 6 12-13" stroke="#1B4332" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="45" cy="45" r="6" fill="#F4D35E" />
+          </svg>
+          <span class="wordmark">OrderTidy</span>
+        </div>
+        <span class="letter">Option E</span>
+        <h2>Package Check</h2>
+        <p>The fulfilled order as a parcel, verified. Most literal about "order", least abstract.</p>
+      </div>
+    </div>
+  </body>
+</html>

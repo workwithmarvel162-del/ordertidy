@@ -10,8 +10,8 @@ import {
   Edit3,
   ExternalLink,
   MapPin,
-  MessageSquare,
   MessageSquareText,
+  Send,
   Phone,
   Printer,
   Trash2,
@@ -19,6 +19,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Layout } from '../components/Layout.tsx';
+import { ShareMessageDialog } from '../components/ShareMessageDialog.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import {
   buildGoogleCalendarUrl,
@@ -62,6 +63,7 @@ export function OrderDetailPage() {
   const [statusError, setStatusError] = useState<string | null>(null);
   const [reminderMinutes, setReminderMinutes] = useState<number>(30);
   const [icsDownloaded, setIcsDownloaded] = useState(false);
+  const [showShareDialog, setShowShareDialog] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -215,7 +217,7 @@ export function OrderDetailPage() {
         </div>
 
         {/* Order Summary Header */}
-        <section className="rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm space-y-4">
+        <section className="space-y-4 border-t border-stone-200/60 pt-6 first:border-0 first:pt-0">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div className="space-y-1">
               <div className="flex items-center gap-2.5 flex-wrap">
@@ -256,7 +258,7 @@ export function OrderDetailPage() {
           </div>
 
           {order.special_instructions.length > 0 && (
-            <div className="rounded-xl bg-warn-bg/70 border border-warn-accent/60 px-3.5 py-2.5 text-sm text-warn-text">
+            <div className="rounded-lg bg-warn-bg/60 px-3.5 py-2.5 text-sm text-warn-text">
               <strong className="block text-xs uppercase tracking-wide mb-1">
                 Special Instructions
               </strong>
@@ -316,12 +318,26 @@ export function OrderDetailPage() {
         </section>
 
         {/* Preparation Checklist */}
-        <section className="rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm space-y-4">
+        <section className="space-y-4 border-t border-stone-200/60 pt-6 first:border-0 first:pt-0">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-stone-900">Preparation Checklist</h2>
-            <span className="text-xs font-semibold text-stone-600">
-              {completedCount} of {order.items.length} checked
-            </span>
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">Preparation Checklist</h2>
+            <div className="flex items-center gap-2.5">
+              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-stone-100 sm:w-28" aria-hidden="true">
+                <div
+                  className="h-full rounded-full bg-brand transition-[width] duration-300"
+                  style={{
+                    width: `${
+                      order.items.length > 0
+                        ? Math.round((completedCount / order.items.length) * 100)
+                        : 0
+                    }%`,
+                  }}
+                />
+              </div>
+              <span className="text-xs font-semibold tabular-nums text-stone-600">
+                {completedCount} of {order.items.length} checked
+              </span>
+            </div>
           </div>
 
           {recheckCount > 0 && (
@@ -343,12 +359,12 @@ export function OrderDetailPage() {
           <ul className="divide-y divide-stone-200/80">
             {order.items.map((item) => (
               <li key={item.id} className="py-2 first:pt-0 last:pb-0">
-                <label className="flex min-h-[52px] cursor-pointer items-start gap-3 rounded-xl p-2 hover:bg-canvas/80 transition">
+                <label className="flex min-h-[52px] cursor-pointer items-start gap-3 rounded-xl p-2 transition hover:bg-canvas/70">
                   <input
                     type="checkbox"
                     checked={item.is_completed}
                     onChange={() => void handleToggleItem(item.id)}
-                    className="mt-1 h-5 w-5 rounded border-stone-400 text-brand focus:ring-brand"
+                    className="mt-1 h-5 w-5 rounded-md border-stone-300 text-brand focus:ring-2 focus:ring-brand/30"
                   />
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -394,14 +410,14 @@ export function OrderDetailPage() {
         </section>
 
         {/* Copy & Customer Confirmation Draft */}
-        <section className="no-print rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm space-y-4">
-          <h2 className="text-base font-bold text-stone-900">Share & Confirm Manually</h2>
+        <section className="no-print space-y-4 border-t border-stone-200/60 pt-6 first:border-0 first:pt-0">
+          <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">Share & Confirm Manually</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => void handleCopy('checklist', checklistText)}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 hover:bg-subtle transition"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 transition hover:border-brand hover:bg-brand hover:text-white"
             >
               {copiedType === 'checklist' ? (
                 <>
@@ -418,20 +434,11 @@ export function OrderDetailPage() {
 
             <button
               type="button"
-              onClick={() => void handleCopy('message', confirmationDraft)}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover transition"
+              onClick={() => setShowShareDialog(true)}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 transition hover:border-brand hover:bg-brand hover:text-white"
             >
-              {copiedType === 'message' ? (
-                <>
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  <span>Message Copied!</span>
-                </>
-              ) : (
-                <>
-                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                  <span>Copy Customer Message</span>
-                </>
-              )}
+              <Send className="h-4 w-4" aria-hidden="true" />
+              <span>Send Customer Message</span>
             </button>
           </div>
 
@@ -439,19 +446,19 @@ export function OrderDetailPage() {
             <span className="block text-xs font-semibold text-stone-500">
               Customer confirmation draft preview (review before sending in WhatsApp)
             </span>
-            <pre className="whitespace-pre-wrap rounded-xl bg-subtle/60 p-3.5 font-sans text-xs text-stone-800 leading-relaxed border border-stone-200">
+            <pre className="whitespace-pre-wrap rounded-xl bg-subtle/50 p-3.5 font-sans text-xs text-stone-800 leading-relaxed">
               {confirmationDraft}
             </pre>
           </div>
         </section>
 
         {/* Order Reminder & Calendar */}
-        <section className="no-print rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm space-y-4">
+        <section className="no-print space-y-4 border-t border-stone-200/60 pt-6 first:border-0 first:pt-0">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <BellRing className="h-4 w-4 text-brand" aria-hidden="true" />
-                <h2 className="text-base font-bold text-stone-900">Order Reminder &amp; Calendar</h2>
+                <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">Order Reminder &amp; Calendar</h2>
               </div>
               <p className="text-xs text-stone-600">
                 Save this verified order to your phone or desktop calendar so your device alerts you on time.
@@ -515,7 +522,7 @@ export function OrderDetailPage() {
                 <button
                   type="button"
                   onClick={handleDownloadIcs}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover transition"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-brand/25 bg-brand-light px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white"
                 >
                   {icsDownloaded ? (
                     <>
@@ -597,6 +604,13 @@ export function OrderDetailPage() {
             {order.source_text}
           </div>
         )}
+
+        <ShareMessageDialog
+          open={showShareDialog}
+          message={confirmationDraft}
+          contact={order.customer_contact}
+          onClose={() => setShowShareDialog(false)}
+        />
       </div>
     </Layout>
   );

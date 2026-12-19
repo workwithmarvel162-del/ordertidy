@@ -250,6 +250,9 @@ export function ReviewOrderPage() {
         </div>
 
         <div className="space-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand/60">
+            Step 2 · Review
+          </p>
           <h1 className="text-xl font-bold text-stone-900">
             {isAlreadyConfirmedOrLater ? 'Edit Order Details' : 'Review Extracted Order'}
           </h1>
@@ -266,7 +269,7 @@ export function ReviewOrderPage() {
         )}
 
         {/* Mobile Collapsible Source Message */}
-        <div className="lg:hidden rounded-2xl border border-stone-200 bg-subtle/70 overflow-hidden">
+        <div className="lg:hidden rounded-xl bg-subtle/50 overflow-hidden">
           <button
             type="button"
             onClick={() => setShowSourceMobile((v) => !v)}
@@ -298,8 +301,8 @@ export function ReviewOrderPage() {
             />
 
             {/* Customer Details */}
-            <section className="rounded-2xl border border-stone-200 bg-surface p-4 sm:p-5 space-y-4 shadow-sm">
-              <h2 className="text-base font-bold text-stone-900">Customer Details</h2>
+            <section className="space-y-4 border-t border-stone-200/60 pt-6 first:border-0 first:pt-0">
+              <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">Customer Details</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="customer_name" className="block text-xs font-semibold text-stone-700 mb-1">
@@ -316,7 +319,7 @@ export function ReviewOrderPage() {
                       }))
                     }
                     placeholder="e.g. Efua Mensah"
-                    className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    className="w-full min-h-[44px] rounded-xl border border-stone-200 bg-white px-3 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
                   />
                 </div>
 
@@ -335,34 +338,35 @@ export function ReviewOrderPage() {
                       }))
                     }
                     placeholder="e.g. 024 555 0192"
-                    className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    className="w-full min-h-[44px] rounded-xl border border-stone-200 bg-white px-3 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
                   />
                 </div>
               </div>
             </section>
 
             {/* Fulfillment Details */}
-            <section className="rounded-2xl border border-stone-200 bg-surface p-4 sm:p-5 space-y-4 shadow-sm">
-              <h2 className="text-base font-bold text-stone-900">Fulfillment & Timing</h2>
+            <section className="space-y-4 border-t border-stone-200/60 pt-6 first:border-0 first:pt-0">
+              <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">Fulfillment & Timing</h2>
 
               <div>
                 <span className="block text-xs font-semibold text-stone-700 mb-1.5">
                   Fulfillment Type
                 </span>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1 rounded-xl bg-subtle/70 p-1">
                   {(['delivery', 'pickup', 'unknown'] as FulfillmentType[]).map((type) => {
                     const active = evaluatedDraft.fulfillment_type === type;
                     return (
                       <button
                         key={type}
                         type="button"
+                        aria-pressed={active}
                         onClick={() =>
                           updateDraft((prev) => ({ ...prev, fulfillment_type: type }))
                         }
-                        className={`min-h-[44px] rounded-xl border text-sm font-semibold capitalize transition ${
+                        className={`min-h-[42px] rounded-lg px-3 text-sm font-semibold capitalize transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                           active
-                            ? 'border-brand bg-brand text-white'
-                            : 'border-stone-300 bg-white text-stone-700 hover:bg-subtle'
+                            ? 'bg-white text-brand shadow-sm'
+                            : 'text-stone-600 hover:text-stone-900'
                         }`}
                       >
                         {type}
@@ -398,7 +402,7 @@ export function ReviewOrderPage() {
                         confirmed_date: e.target.value || null,
                       }))
                     }
-                    className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    className="w-full min-h-[44px] rounded-xl border border-stone-200 bg-white px-3 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
                   />
                 </div>
 
@@ -538,22 +542,22 @@ export function ReviewOrderPage() {
                       }))
                     }
                     placeholder="e.g. East Legon, near A&C Mall"
-                    className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    className="w-full min-h-[44px] rounded-xl border border-stone-200 bg-white px-3 py-2 text-stone-900 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
                   />
                 </div>
               )}
             </section>
 
             {/* Line Items */}
-            <section className="rounded-2xl border border-stone-200 bg-surface p-4 sm:p-5 space-y-4 shadow-sm">
+            <section className="space-y-4 border-t border-stone-200/60 pt-6 first:border-0 first:pt-0">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-bold text-stone-900">
+                <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">
                   Order Items ({evaluatedDraft.items.length})
                 </h2>
                 <button
                   type="button"
                   onClick={addItem}
-                  className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-brand/30 bg-brand-light px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-light/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>Add Item</span>
@@ -569,7 +573,7 @@ export function ReviewOrderPage() {
                   {evaluatedDraft.items.map((item, idx) => (
                     <div
                       key={item.id}
-                      className="rounded-xl border border-stone-200 bg-canvas/50 p-3.5 space-y-3"
+                      className="space-y-3 border-t border-stone-100 pt-4 first:border-0 first:pt-0"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase tracking-wide text-stone-500">
@@ -713,8 +717,8 @@ export function ReviewOrderPage() {
             </section>
 
             {/* Special Instructions */}
-            <section className="rounded-2xl border border-stone-200 bg-surface p-4 sm:p-5 space-y-3 shadow-sm">
-              <h2 className="text-base font-bold text-stone-900">Special Instructions</h2>
+            <section className="space-y-3 border-t border-stone-200/60 pt-6">
+              <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">Special Instructions</h2>
 
               {evaluatedDraft.special_instructions.length > 0 && (
                 <ul className="space-y-2">
@@ -774,7 +778,7 @@ export function ReviewOrderPage() {
           </div>
 
           {/* Desktop Sticky Original Message Panel */}
-          <aside className="hidden lg:block lg:col-span-5 sticky top-20 rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm space-y-3">
+          <aside className="hidden lg:block lg:col-span-5 sticky top-20 space-y-3 rounded-xl bg-subtle/40 p-4">
             <div className="flex items-center gap-2 text-sm font-bold text-stone-900">
               <MessageSquareText className="h-4 w-4 text-brand" aria-hidden="true" />
               <span>Original Customer Message</span>
@@ -798,12 +802,16 @@ export function ReviewOrderPage() {
         )}
 
         {/* Sticky Bottom Action Bar */}
-        <div className="fixed bottom-0 inset-x-0 z-20 border-t border-stone-200 bg-canvas/95 backdrop-blur-sm px-4 py-3">
+        <div className="fixed bottom-0 inset-x-0 z-20 border-t border-stone-200/60 bg-canvas/85 px-4 py-3 backdrop-blur-md">
           <div className="mx-auto max-w-5xl flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={() => void handleSaveDraftOrChanges()}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 hover:bg-subtle transition"
+              className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
+                isAlreadyConfirmedOrLater
+                  ? 'bg-brand text-white shadow-card hover:bg-brand-hover'
+                  : 'border border-stone-300 bg-white text-stone-800 hover:bg-subtle'
+              }`}
             >
               <Save className="h-4 w-4" aria-hidden="true" />
               <span>{isAlreadyConfirmedOrLater ? 'Save Changes' : 'Save Draft'}</span>

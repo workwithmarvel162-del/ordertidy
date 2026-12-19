@@ -80,19 +80,32 @@ export function DashboardPage() {
 
   return (
     <Layout>
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         {/* Hero / Quick Action */}
-        <section className="rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="space-y-1">
-              <h1 className="text-xl font-bold text-stone-900">Your Orders</h1>
-              <p className="text-sm text-stone-600">
-                Turn customer messages into ready-to-use order checklists.
+        <section className="relative overflow-hidden rounded-3xl bg-brand p-6 text-canvas shadow-lift sm:p-7">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-90"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 85% 0%, rgba(244,211,94,0.22), transparent 45%), radial-gradient(circle at 10% 120%, rgba(255,255,255,0.14), transparent 50%)',
+            }}
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-xl space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-canvas/60">
+                Order workspace
+              </p>
+              <h1 className="text-2xl font-bold leading-tight text-white sm:text-3xl">
+                Turn messy messages into tidy orders.
+              </h1>
+              <p className="text-sm text-canvas/75">
+                Paste a customer chat, review the details, and keep every checklist in one place.
               </p>
             </div>
             <Link
               to="/new"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-warn-accent px-5 py-3 text-sm font-bold text-brand-deep shadow-card transition hover:brightness-105 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand"
             >
               <Plus className="h-5 w-5" aria-hidden="true" />
               <span>Paste New Order</span>
@@ -102,7 +115,7 @@ export function DashboardPage() {
 
         {/* Search and Status Filters (only shown when orders exist) */}
         {orders.length > 0 && (
-          <section className="space-y-3" aria-label="Search and filter orders">
+          <section className="flex flex-col gap-3" aria-label="Search and filter orders">
             <div className="relative">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
@@ -116,23 +129,24 @@ export function DashboardPage() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search customer, item, or location..."
-                className="w-full min-h-[44px] rounded-xl border border-stone-300 bg-white pl-10 pr-4 py-2 text-stone-900 placeholder:text-stone-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                placeholder="Search customer, item, or location…"
+                className="w-full min-h-[44px] rounded-xl border border-stone-200 bg-white/80 py-2 pl-10 pr-4 text-stone-900 shadow-sm placeholder:text-stone-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
               />
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <div className="flex items-center gap-1 overflow-x-auto rounded-full bg-subtle/70 p-1">
               {FILTER_OPTIONS.map((opt) => {
                 const active = statusFilter === opt.value;
                 return (
                   <button
                     key={opt.value}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setStatusFilter(opt.value)}
-                    className={`min-h-[36px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                    className={`min-h-[34px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                       active
-                        ? 'bg-brand text-white'
-                        : 'border border-stone-300 bg-white text-stone-700 hover:bg-subtle'
+                        ? 'bg-white text-brand shadow-sm'
+                        : 'text-stone-600 hover:text-stone-900'
                     }`}
                   >
                     {opt.label}
@@ -145,33 +159,26 @@ export function DashboardPage() {
 
         {/* Order List or Empty State */}
         {loading ? (
-          <div className="rounded-2xl border border-stone-200 bg-surface p-8 text-center text-sm text-stone-500">
-            Loading saved orders...
+          <div className="rounded-2xl border border-stone-200 bg-surface p-8 text-center text-sm text-stone-500 shadow-card">
+            Loading saved orders…
           </div>
         ) : orders.length === 0 ? (
-          <section className="rounded-2xl border border-dashed border-stone-300 bg-surface p-6 sm:p-8 text-center space-y-5">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-brand">
-              <ClipboardList className="h-7 w-7" aria-hidden="true" />
+          <section className="rounded-3xl bg-white/40 p-6 text-center sm:p-10">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-light text-brand ring-8 ring-brand-light/40">
+              <ClipboardList className="h-8 w-8" aria-hidden="true" />
             </div>
-            <div className="space-y-2 max-w-md mx-auto">
+            <div className="mx-auto max-w-md space-y-2">
               <h2 className="text-lg font-bold text-stone-900">No saved orders yet</h2>
-              <p className="text-sm text-stone-600">
-                Copy a WhatsApp order message from a customer and paste it into OrderTidy to get an
-                editable checklist and confirmation reply in seconds.
+              <p className="text-sm leading-relaxed text-stone-600">
+                Copy a WhatsApp order message and paste it here. OrderTidy extracts the items,
+                quantities and delivery details into an editable checklist.
               </p>
             </div>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                to="/new"
-                className="w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-hover transition"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Paste Your First Order</span>
-              </Link>
+            <div className="mt-6 flex justify-center">
               <button
                 type="button"
                 onClick={() => void handleLoadSample()}
-                className="w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-stone-300 bg-subtle/70 px-5 py-3 text-sm font-semibold text-stone-800 hover:bg-subtle transition"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-subtle/60"
               >
                 <Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
                 <span>Try a Sample Order</span>
@@ -179,7 +186,7 @@ export function DashboardPage() {
             </div>
           </section>
         ) : filteredOrders.length === 0 ? (
-          <div className="rounded-2xl border border-stone-200 bg-surface p-6 text-center space-y-2">
+          <div className="rounded-2xl border border-stone-200 bg-surface p-8 text-center shadow-card">
             <p className="text-sm font-medium text-stone-700">
               No {statusFilter === 'all' ? '' : STATUS_LABELS[statusFilter].toLowerCase() + ' '}
               orders match your search.
@@ -190,15 +197,17 @@ export function DashboardPage() {
                 setSearchQuery('');
                 setStatusFilter('all');
               }}
-              className="text-sm font-semibold text-brand hover:underline"
+              className="mt-3 text-sm font-semibold text-brand hover:underline"
             >
               Reset filters
             </button>
           </div>
         ) : (
-          <ul className="space-y-3" aria-label="Saved orders">
+          <ul className="flex flex-col divide-y divide-stone-200/60" aria-label="Saved orders">
             {filteredOrders.map((order) => {
               const completedCount = order.items.filter((i) => i.is_completed).length;
+              const progress =
+                order.items.length > 0 ? Math.round((completedCount / order.items.length) * 100) : 0;
               const { blockingIssues } = canConfirmOrder(order);
               const dateLabel =
                 formatDisplayDate(order.confirmed_date ?? order.requested_date) ??
@@ -211,17 +220,17 @@ export function DashboardPage() {
                 <li key={order.id}>
                   <Link
                     to={targetHref}
-                    className="block rounded-2xl border border-stone-200 bg-surface p-4 shadow-sm hover:border-brand/50 hover:shadow transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                    className="group -mx-3 block rounded-xl px-3 py-4 transition hover:bg-white/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-base font-bold text-stone-900 truncate">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="truncate text-base font-bold text-stone-900 group-hover:text-brand">
                             {order.customer_name || 'Unnamed customer'}
                           </h2>
                           <StatusBadge status={order.status} />
                         </div>
-                        <p className="text-sm text-stone-600 line-clamp-2">
+                        <p className="line-clamp-2 text-sm text-stone-600">
                           {order.summary ||
                             order.items.map((i) => `${i.quantity ?? '?'} ${i.description}`).join(', ') ||
                             'No items yet'}
@@ -239,16 +248,11 @@ export function DashboardPage() {
                       </span>
 
                       {order.delivery_address && (
-                        <span className="inline-flex items-center gap-1 truncate max-w-[220px]">
-                          <MapPin className="h-3.5 w-3.5 text-stone-400 shrink-0" aria-hidden="true" />
+                        <span className="inline-flex max-w-[220px] items-center gap-1 truncate">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-stone-400" aria-hidden="true" />
                           <span className="truncate">{order.delivery_address}</span>
                         </span>
                       )}
-
-                      <span className="inline-flex items-center gap-1">
-                        <CheckSquare className="h-3.5 w-3.5 text-stone-400" aria-hidden="true" />
-                        {completedCount}/{order.items.length} items checked
-                      </span>
 
                       {blockingIssues.length > 0 && order.status === 'draft' && (
                         <span className="inline-flex items-center gap-1 font-semibold text-warn-text">
@@ -257,6 +261,22 @@ export function DashboardPage() {
                         </span>
                       )}
                     </div>
+
+                    {order.items.length > 0 && (
+                      <div className="mt-3 flex items-center gap-3">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100">
+                          <div
+                            className="h-full rounded-full bg-brand transition-[width] duration-300"
+                            style={{ width: `${progress}%` }}
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium tabular-nums text-stone-500">
+                          <CheckSquare className="h-3.5 w-3.5 text-stone-400" aria-hidden="true" />
+                          {completedCount}/{order.items.length} ready
+                        </span>
+                      </div>
+                    )}
 
                     <p className="mt-2 text-[11px] text-stone-400">
                       Updated {formatDisplayDateTime(order.updated_at)}
@@ -270,12 +290,12 @@ export function DashboardPage() {
 
         {/* Clear all local orders (Privacy Control) */}
         {orders.length > 0 && (
-          <div className="pt-2 flex justify-end">
+          <div className="flex justify-end pt-2">
             {!confirmClearAll ? (
               <button
                 type="button"
                 onClick={() => setConfirmClearAll(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-danger-text transition py-2"
+                className="inline-flex items-center gap-1.5 py-2 text-xs font-medium text-stone-500 transition hover:text-danger-text"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear all saved orders on this device</span>
@@ -293,7 +313,7 @@ export function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmClearAll(false)}
-                  className="rounded-lg bg-white px-2.5 py-1 font-semibold text-stone-700 border border-stone-300"
+                  className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 font-semibold text-stone-700"
                 >
                   Cancel
                 </button>

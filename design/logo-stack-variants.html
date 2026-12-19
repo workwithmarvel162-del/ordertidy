@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OrderTidy stack variants</title>
+    <style>
+      :root { --canvas: #faf7f2; --surface: #fff; --subtle: #f3ede2; --brand: #1b4332; --muted: #78716c; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; padding: 32px; background: var(--canvas); color: #1c1917;
+        font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        background-image: radial-gradient(60rem 32rem at 85% -10%, rgba(27, 67, 50, 0.06), transparent 60%);
+      }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      p.lead { margin: 0 0 28px; color: var(--muted); font-size: 14px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; max-width: 1180px; }
+      .card { background: var(--surface); border: 1px solid #e7e1d8; border-radius: 20px; padding: 22px; box-shadow: 0 1px 2px rgba(28,25,23,.04), 0 10px 30px -18px rgba(28,25,23,.18); }
+      .icon-wrap { display: flex; justify-content: center; padding: 4px 0 14px; }
+      .icon-wrap svg { width: 128px; height: 128px; display: block; }
+      .sizes { display: flex; align-items: flex-end; justify-content: center; gap: 18px; padding: 8px 0 16px; border-top: 1px solid var(--subtle); }
+      .sizes figure { margin: 0; text-align: center; }
+      .sizes figcaption { font-size: 10px; color: var(--muted); margin-top: 4px; }
+      .card h2 { font-size: 15px; margin: 6px 0 4px; }
+      .card p { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0; }
+      .tag { font-size: 11px; font-weight: 800; color: #2d6a4f; letter-spacing: .12em; text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <h1>Stack refinements</h1>
+    <p class="lead">The original B for reference, then four ways to sharpen it. Check the small sizes.</p>
+
+    <div class="grid">
+      <!-- Original B -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="25" y="10" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.3"/><rect x="20" y="14" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.55"/><rect x="14" y="18" width="27" height="36" rx="6" fill="#FAF7F2"/><path d="M20 29l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="39" x2="35" y2="39" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="45" x2="30" y2="45" stroke="#F4D35E" stroke-width="3" stroke-linecap="round"/></svg>
+        </div>
+        <div class="sizes">
+          <figure><svg width="32" height="32" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="25" y="10" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.3"/><rect x="20" y="14" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.55"/><rect x="14" y="18" width="27" height="36" rx="6" fill="#FAF7F2"/><path d="M20 29l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="39" x2="35" y2="39" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="45" x2="30" y2="45" stroke="#F4D35E" stroke-width="3" stroke-linecap="round"/></svg><figcaption>32</figcaption></figure>
+          <figure><svg width="24" height="24" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="25" y="10" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.3"/><rect x="20" y="14" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.55"/><rect x="14" y="18" width="27" height="36" rx="6" fill="#FAF7F2"/><path d="M20 29l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="39" x2="35" y2="39" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="45" x2="30" y2="45" stroke="#F4D35E" stroke-width="3" stroke-linecap="round"/></svg><figcaption>24</figcaption></figure>
+          <figure><svg width="16" height="16" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="25" y="10" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.3"/><rect x="20" y="14" width="27" height="36" rx="6" fill="#FAF7F2" opacity="0.55"/><rect x="14" y="18" width="27" height="36" rx="6" fill="#FAF7F2"/><path d="M20 29l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="39" x2="35" y2="39" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="45" x2="30" y2="45" stroke="#F4D35E" stroke-width="3" stroke-linecap="round"/></svg><figcaption>16</figcaption></figure>
+        </div>
+        <span class="tag">Original B</span>
+        <h2>Tidy Stack</h2>
+        <p>Reads as a pile, but the translucent layers look a bit like a drop shadow.</p>
+      </div>
+
+      <!-- B1: Color rhythm -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="24" y="11" width="27" height="36" rx="6" fill="#E6F0EC"/><rect x="19" y="15" width="27" height="36" rx="6" fill="#F4D35E"/><rect x="14" y="19" width="27" height="36" rx="6" fill="#FAF7F2"/><path d="M20 30l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="40" x2="35" y2="40" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="46" x2="30" y2="46" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg>
+        </div>
+        <div class="sizes">
+          <figure><svg width="32" height="32" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="24" y="11" width="27" height="36" rx="6" fill="#E6F0EC"/><rect x="19" y="15" width="27" height="36" rx="6" fill="#F4D35E"/><rect x="14" y="19" width="27" height="36" rx="6" fill="#FAF7F2"/><path d="M20 30l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="40" x2="35" y2="40" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="46" x2="30" y2="46" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg><figcaption>32</figcaption></figure>
+          <figure><svg width="24" height="24" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="24" y="11" width="27" height="36" rx="6" fill="#E6F0EC"/><rect x="19" y="15" width="27" height="36" rx="6" fill="#F4D35E"/><rect x="14" y="19" width="27" height="36" rx="6" fill="#FAF7F2"/><path d="M20 30l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="40" x2="35" y2="40" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="46" x2="30" y2="46" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg><figcaption>24</figcaption></figure>
+          <figure><svg width="16" height="16" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="24" y="11" width="27" height="36" rx="6" fill="#E6F0EC"/><rect x="19" y="15" width="27" height="36" rx="6" fill="#F4D35E"/><rect x="14" y="19" width="27" height="36" rx="6" fill="#FAF7F2"/><path d="M20 30l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="40" x2="35" y2="40" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="46" x2="30" y2="46" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg><figcaption>16</figcaption></figure>
+        </div>
+        <span class="tag">Variant B1</span>
+        <h2>Color Rhythm</h2>
+        <p>Layers use real colors (cream, yellow, mint) instead of opacity, so the stack looks deliberate rather than shadowed.</p>
+      </div>
+
+      <!-- B2: Fan deck -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="20" y="9" width="25" height="34" rx="6" fill="#E6F0EC" transform="rotate(-14 32 44)"/><rect x="19" y="12" width="25" height="34" rx="6" fill="#F4D35E" transform="rotate(-7 32 44)"/><rect x="18" y="15" width="25" height="34" rx="6" fill="#FAF7F2"/><path d="M24 26l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="24" y1="36" x2="38" y2="36" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="24" y1="42" x2="33" y2="42" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg>
+        </div>
+        <div class="sizes">
+          <figure><svg width="32" height="32" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="20" y="9" width="25" height="34" rx="6" fill="#E6F0EC" transform="rotate(-14 32 44)"/><rect x="19" y="12" width="25" height="34" rx="6" fill="#F4D35E" transform="rotate(-7 32 44)"/><rect x="18" y="15" width="25" height="34" rx="6" fill="#FAF7F2"/><path d="M24 26l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="24" y1="36" x2="38" y2="36" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="24" y1="42" x2="33" y2="42" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg><figcaption>32</figcaption></figure>
+          <figure><svg width="24" height="24" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="20" y="9" width="25" height="34" rx="6" fill="#E6F0EC" transform="rotate(-14 32 44)"/><rect x="19" y="12" width="25" height="34" rx="6" fill="#F4D35E" transform="rotate(-7 32 44)"/><rect x="18" y="15" width="25" height="34" rx="6" fill="#FAF7F2"/><path d="M24 26l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="24" y1="36" x2="38" y2="36" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="24" y1="42" x2="33" y2="42" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg><figcaption>24</figcaption></figure>
+          <figure><svg width="16" height="16" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="20" y="9" width="25" height="34" rx="6" fill="#E6F0EC" transform="rotate(-14 32 44)"/><rect x="19" y="12" width="25" height="34" rx="6" fill="#F4D35E" transform="rotate(-7 32 44)"/><rect x="18" y="15" width="25" height="34" rx="6" fill="#FAF7F2"/><path d="M24 26l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="24" y1="36" x2="38" y2="36" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="24" y1="42" x2="33" y2="42" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg><figcaption>16</figcaption></figure>
+        </div>
+        <span class="tag">Variant B2</span>
+        <h2>Fan Deck</h2>
+        <p>The orders fan out like a hand of cards being sorted. Most dynamic, but the rotation softens at 16 px.</p>
+      </div>
+
+      <!-- B3: Stack and seal -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="25" y="10" width="25" height="34" rx="6" fill="#E6F0EC"/><rect x="20" y="14" width="25" height="34" rx="6" fill="#FAF7F2" opacity="0.75"/><rect x="15" y="18" width="25" height="34" rx="6" fill="#FAF7F2"/><line x1="21" y1="28" x2="34" y2="28" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="21" y1="35" x2="30" y2="35" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.55"/><circle cx="40" cy="45" r="8" fill="#F4D35E"/><path d="M36 45l2.6 2.6L43 42" stroke="#1B4332" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="sizes">
+          <figure><svg width="32" height="32" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="25" y="10" width="25" height="34" rx="6" fill="#E6F0EC"/><rect x="20" y="14" width="25" height="34" rx="6" fill="#FAF7F2" opacity="0.75"/><rect x="15" y="18" width="25" height="34" rx="6" fill="#FAF7F2"/><line x1="21" y1="28" x2="34" y2="28" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="21" y1="35" x2="30" y2="35" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.55"/><circle cx="40" cy="45" r="8" fill="#F4D35E"/><path d="M36 45l2.6 2.6L43 42" stroke="#1B4332" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><figcaption>32</figcaption></figure>
+          <figure><svg width="24" height="24" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="25" y="10" width="25" height="34" rx="6" fill="#E6F0EC"/><rect x="20" y="14" width="25" height="34" rx="6" fill="#FAF7F2" opacity="0.75"/><rect x="15" y="18" width="25" height="34" rx="6" fill="#FAF7F2"/><line x1="21" y1="28" x2="34" y2="28" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="21" y1="35" x2="30" y2="35" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.55"/><circle cx="40" cy="45" r="8" fill="#F4D35E"/><path d="M36 45l2.6 2.6L43 42" stroke="#1B4332" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><figcaption>24</figcaption></figure>
+          <figure><svg width="16" height="16" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="25" y="10" width="25" height="34" rx="6" fill="#E6F0EC"/><rect x="20" y="14" width="25" height="34" rx="6" fill="#FAF7F2" opacity="0.75"/><rect x="15" y="18" width="25" height="34" rx="6" fill="#FAF7F2"/><line x1="21" y1="28" x2="34" y2="28" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="21" y1="35" x2="30" y2="35" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.55"/><circle cx="40" cy="45" r="8" fill="#F4D35E"/><path d="M36 45l2.6 2.6L43 42" stroke="#1B4332" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><figcaption>16</figcaption></figure>
+        </div>
+        <span class="tag">Variant B3</span>
+        <h2>Stack &amp; Seal</h2>
+        <p>The check moves into a yellow seal overlapping the stack. Ties B to the receipt/seal language and stays readable tiny.</p>
+      </div>
+
+      <!-- B4: Page fold -->
+      <div class="card">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="22" y="12" width="24" height="32" rx="5" fill="#E6F0EC" transform="rotate(6 34 28)"/><path d="M17 10h20l9 9v28a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#FAF7F2"/><path d="M37 10v9h9" fill="#E6F0EC"/><path d="M37 10l9 9h-9v-9Z" fill="#D8E8E1"/><path d="M21 28l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="38" x2="35" y2="38" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="21" y1="44" x2="30" y2="44" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg>
+        </div>
+        <div class="sizes">
+          <figure><svg width="32" height="32" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="22" y="12" width="24" height="32" rx="5" fill="#E6F0EC" transform="rotate(6 34 28)"/><path d="M17 10h20l9 9v28a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#FAF7F2"/><path d="M37 10v9h9" fill="#E6F0EC"/><path d="M37 10l9 9h-9v-9Z" fill="#D8E8E1"/><path d="M21 28l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="38" x2="35" y2="38" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="21" y1="44" x2="30" y2="44" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg><figcaption>32</figcaption></figure>
+          <figure><svg width="24" height="24" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="22" y="12" width="24" height="32" rx="5" fill="#E6F0EC" transform="rotate(6 34 28)"/><path d="M17 10h20l9 9v28a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#FAF7F2"/><path d="M37 10v9h9" fill="#E6F0EC"/><path d="M37 10l9 9h-9v-9Z" fill="#D8E8E1"/><path d="M21 28l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="38" x2="35" y2="38" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="21" y1="44" x2="30" y2="44" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg><figcaption>24</figcaption></figure>
+          <figure><svg width="16" height="16" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#1B4332"/><rect x="22" y="12" width="24" height="32" rx="5" fill="#E6F0EC" transform="rotate(6 34 28)"/><path d="M17 10h20l9 9v28a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#FAF7F2"/><path d="M37 10v9h9" fill="#E6F0EC"/><path d="M37 10l9 9h-9v-9Z" fill="#D8E8E1"/><path d="M21 28l4 4 8-8" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="38" x2="35" y2="38" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round"/><line x1="21" y1="44" x2="30" y2="44" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" opacity="0.5"/></svg><figcaption>16</figcaption></figure>
+        </div>
+        <span class="tag">Variant B4</span>
+        <h2>Page Fold</h2>
+        <p>A single sheet with a folded corner over a second page. Calmer and more document-like; the fold adds craft.</p>
+      </div>
+    </div>
+  </body>
+</html>
