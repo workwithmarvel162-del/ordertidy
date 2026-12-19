@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ClipboardCopy, MessageCircle, Share2, X } from 'lucide-react';
 import { buildWhatsAppShareUrl } from '../domain/messaging.ts';
 
@@ -26,7 +27,15 @@ export function ShareMessageDialog({ open, message, contact, onClose }: ShareMes
       if (event.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+
+    // Lock background scrolling while the sheet is open.
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -52,9 +61,9 @@ export function ShareMessageDialog({ open, message, contact, onClose }: ShareMes
   const optionClass =
     'flex min-h-[48px] w-full items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 text-left text-sm font-semibold text-stone-800 transition hover:border-brand hover:bg-brand hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
-  return (
+  return createPortal(
     <div
-      className="no-print fixed inset-0 z-40 flex items-end justify-center bg-stone-900/40 backdrop-blur-sm sm:items-center sm:p-4"
+      className="no-print fixed inset-0 z-40 flex items-end justify-center overscroll-contain bg-stone-900/40 backdrop-blur-sm sm:items-center sm:p-4"
       role="presentation"
       onClick={onClose}
     >
@@ -62,7 +71,7 @@ export function ShareMessageDialog({ open, message, contact, onClose }: ShareMes
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-dialog-title"
-        className="w-full max-w-sm rounded-t-3xl bg-surface p-5 shadow-lift sm:rounded-2xl"
+        className="w-full max-w-sm rounded-t-3xl bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-lift sm:rounded-2xl sm:pb-5"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-1 flex items-start justify-between gap-3">
@@ -120,6 +129,7 @@ export function ShareMessageDialog({ open, message, contact, onClose }: ShareMes
           Cancel
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

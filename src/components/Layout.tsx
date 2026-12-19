@@ -50,7 +50,7 @@ export function Layout({ children, wide = false }: LayoutProps) {
 
       <main
         id="main-content"
-        className={`flex-1 w-full mx-auto px-4 py-6 animate-fade-up ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}
+        className={`flex-1 w-full mx-auto px-4 py-6 animate-fade-in ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}
         tabIndex={-1}
       >
         {children}

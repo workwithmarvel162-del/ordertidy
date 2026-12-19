@@ -45,13 +45,16 @@ export default {
         bar: '0 -1px 0 rgba(28, 25, 23, 0.06), 0 -12px 32px -16px rgba(28, 25, 23, 0.18)',
       },
       keyframes: {
-        'fade-up': {
-          from: { opacity: '0', transform: 'translateY(6px)' },
-          to: { opacity: '1', transform: 'translateY(0)' },
+        // Opacity only: a lingering transform on an ancestor would turn
+        // position: fixed descendants into absolute ones (breaks sticky bars
+        // and modals, especially on iOS Safari).
+        'fade-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
         },
       },
       animation: {
-        'fade-up': 'fade-up 0.35s ease-out both',
+        'fade-in': 'fade-in 0.3s ease-out both',
       },
     },
   },

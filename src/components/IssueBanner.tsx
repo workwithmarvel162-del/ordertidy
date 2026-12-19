@@ -22,7 +22,7 @@ export function IssueBanner({ issues, onResolveIssue }: IssueBannerProps) {
   return (
     <section
       aria-label="Order warnings and missing details"
-      className={`animate-fade-up rounded-2xl border p-4 shadow-card ${
+      className={`animate-fade-in rounded-2xl border p-4 shadow-card ${
         criticalCount > 0
           ? 'border-red-200 bg-danger-bg/50'
           : 'border-warn-accent/70 bg-warn-bg/70'
