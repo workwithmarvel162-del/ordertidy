@@ -364,8 +364,14 @@ export function OrderDetailPage() {
                     type="checkbox"
                     checked={item.is_completed}
                     onChange={() => void handleToggleItem(item.id)}
-                    className="mt-1 h-5 w-5 rounded-md border-stone-300 text-brand focus:ring-2 focus:ring-brand/30"
+                    className="peer sr-only"
                   />
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-stone-300 bg-white text-transparent transition peer-checked:border-brand/30 peer-checked:bg-brand-light peer-checked:text-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/30"
+                  >
+                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                  </span>
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span

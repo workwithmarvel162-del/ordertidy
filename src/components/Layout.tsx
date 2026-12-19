@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandMark } from './BrandMark.tsx';
+import { FooterBrandReveal } from './FooterBrandReveal.tsx';
 
 interface LayoutProps {
   children: ReactNode;
@@ -56,8 +57,9 @@ export function Layout({ children, wide = false }: LayoutProps) {
         {children}
       </main>
 
-      <footer className="no-print border-t border-stone-200/60 py-5 px-4 text-center text-xs text-stone-500">
-        <div className="mx-auto max-w-3xl space-y-1">
+      <footer className="no-print border-t border-stone-200/60 px-4 pb-5 pt-4 text-center text-xs text-stone-500">
+        <FooterBrandReveal />
+        <div className="mx-auto mt-2 max-w-3xl space-y-1">
           <p>Orders are stored locally in this browser only and are not synced across devices.</p>
           <p className="text-stone-400">
             © {new Date().getFullYear()} OrderTidy · AI extraction with human review before

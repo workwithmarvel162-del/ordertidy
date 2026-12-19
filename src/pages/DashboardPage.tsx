@@ -204,7 +204,7 @@ export function DashboardPage() {
           </div>
         ) : (
           <ul className="flex flex-col divide-y divide-stone-200/60" aria-label="Saved orders">
-            {filteredOrders.map((order) => {
+            {filteredOrders.map((order, index) => {
               const completedCount = order.items.filter((i) => i.is_completed).length;
               const progress =
                 order.items.length > 0 ? Math.round((completedCount / order.items.length) * 100) : 0;
@@ -217,7 +217,11 @@ export function DashboardPage() {
                 order.status === 'draft' ? `/orders/${order.id}/review` : `/orders/${order.id}`;
 
               return (
-                <li key={order.id}>
+                <li
+                  key={order.id}
+                  className="animate-fade-in"
+                  style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}
+                >
                   <Link
                     to={targetHref}
                     className="group -mx-3 block rounded-xl px-3 py-4 transition hover:bg-white/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
